@@ -44,15 +44,23 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({ onRegistered }) => {
               </p>
             </div>
 
-            <div className="space-y-3 pt-6 border-t border-white/15 text-xs text-slate-200">
-              <div className="font-semibold text-white">Included Laboratory Modules</div>
-              <ul className="space-y-1.5 text-slate-300">
-                <li>01. Valve Timing &amp; Port Timing Diagrams</li>
-                <li>02. Flash Point &amp; Fire Point Determination</li>
-                <li>03. 4-Stroke Diesel Performance &amp; Heat Balance</li>
-                <li>04. Multi-Cylinder Morse &amp; Retardation Tests</li>
-                <li>05. Vapour Compression Refrigeration COP</li>
-              </ul>
+            <div className="space-y-4 pt-6 border-t border-white/15 text-xs text-slate-200">
+              <div className="space-y-2.5">
+                <div className="font-semibold text-white">Included Laboratory Modules</div>
+                <ul className="space-y-1.5 text-slate-300">
+                  <li>01. Valve Timing &amp; Port Timing Diagrams</li>
+                  <li>02. Flash Point &amp; Fire Point Determination</li>
+                  <li>03. 4-Stroke Diesel Performance &amp; Heat Balance</li>
+                  <li>04. Multi-Cylinder Morse &amp; Retardation Tests</li>
+                  <li>05. Vapour Compression Refrigeration COP</li>
+                </ul>
+              </div>
+
+              <div className="pt-4 border-t border-white/15">
+                <p className="text-xs font-medium text-teal-200 leading-relaxed">
+                  Developed by Dr. V. Prabakaran., HOD/ Mech., Agni college of Technology, Chennai.
+                </p>
+              </div>
             </div>
           </div>
 
@@ -83,8 +91,8 @@ export const WelcomePage: React.FC<WelcomePageProps> = ({ onRegistered }) => {
       </main>
 
       {/* Quiet Institutional Footer */}
-      <footer className="border-t border-slate-200 px-6 py-4 text-center text-xs text-slate-500">
-        Thermal Engineering &amp; I.C. Engines Virtual Laboratory · Undergraduate &amp; Diploma Digital Rig
+      <footer className="border-t border-slate-200 px-6 py-4 text-center text-xs text-slate-600">
+        Thermal Engineering &amp; I.C. Engines Virtual Laboratory · Developed by Dr. V. Prabakaran., HOD/ Mech., Agni college of Technology, Chennai.
       </footer>
     </div>
   );
