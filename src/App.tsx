@@ -8,7 +8,9 @@ import {
   History,
   Info,
   LayoutDashboard,
+  LogOut,
   Menu,
+  User,
   X,
 } from 'lucide-react';
 import { EXPERIMENTS, EXPERIMENT_MAP } from './data/experiments';
@@ -24,6 +26,15 @@ import {
   saveProgressStore,
   saveStudentProfile,
 } from './utils/storage';
+import { RegisteredUser } from './services/FirebaseUserService';
+import {
+  clearActiveSession,
+  loadActiveSession,
+  saveActiveSession,
+  UserSession,
+} from './services/SessionManager';
+import { WelcomePage } from './components/auth/WelcomePage';
+import { UserProfile } from './components/auth/UserProfile';
 import { ExperimentModule } from './components/lab/ExperimentModule';
 import { ReportGenerator } from './components/lab/ReportGenerator';
 import { DashboardView } from './components/views/DashboardView';
@@ -79,11 +90,18 @@ function getManualDefaultRawValues(expId: ExperimentId): Record<string, number |
 }
 
 export default function App() {
+  const [session, setSession] = useState<UserSession | null>(() => loadActiveSession());
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+
   const [navSection, setNavSection] = useState<NavSection>('dashboard');
   const [activeExpId, setActiveExpId] = useState<ExperimentId>('diesel-performance');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const [profile, setProfile] = useState<StudentProfile>(() => loadStudentProfile());
+  const [profile, setProfile] = useState<StudentProfile>(() => {
+    const base = loadStudentProfile();
+    const active = loadActiveSession();
+    return active ? { ...base, name: active.fullName } : base;
+  });
   const [observations, setObservations] = useState<ObservationsStore>(() => loadObservationsStore());
   const [progress, setProgress] = useState<ProgressStore>(() => loadProgressStore());
 
@@ -98,6 +116,27 @@ export default function App() {
   useEffect(() => {
     saveProgressStore(progress);
   }, [progress]);
+
+  const handleRegistrationSuccess = (user: RegisteredUser) => {
+    const newSession = saveActiveSession(user);
+    setSession(newSession);
+    setProfile((prev) => ({
+      ...prev,
+      name: user.fullName,
+    }));
+    setNavSection('dashboard');
+  };
+
+  const handleLogout = () => {
+    clearActiveSession();
+    setSession(null);
+    setProfileModalOpen(false);
+    setMobileMenuOpen(false);
+  };
+
+  if (!session) {
+    return <WelcomePage onRegistered={handleRegistrationSuccess} />;
+  }
 
   const openExperiment = (id: ExperimentId) => {
     setActiveExpId(id);
@@ -329,10 +368,25 @@ export default function App() {
         </div>
       </div>
 
-      {/* Quiet Footer Info */}
-      <div className="px-5 py-3 border-t border-slate-200 text-[11px] text-slate-500">
-        <div className="font-medium text-slate-700 truncate">{profile.name}</div>
-        <div className="font-mono truncate">{profile.rollNumber}</div>
+      {/* Logged-in User Profile & Logout Footer */}
+      <div className="px-4 py-3 border-t border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70">
+        <button
+          type="button"
+          onClick={() => setProfileModalOpen(true)}
+          className="text-left min-w-0 flex-1 hover:text-teal-700 transition-colors"
+        >
+          <div className="text-xs font-semibold text-slate-900 truncate">{session.fullName}</div>
+          <div className="text-[11px] text-slate-500 truncate">{session.occupation}</div>
+        </button>
+        <button
+          type="button"
+          onClick={handleLogout}
+          title="Logout"
+          aria-label="Logout"
+          className="p-1.5 rounded-md border border-slate-200 text-slate-600 hover:text-rose-700 hover:border-rose-200 hover:bg-rose-50 transition-colors shrink-0"
+        >
+          <LogOut className="w-3.5 h-3.5" />
+        </button>
       </div>
     </div>
   );
@@ -355,7 +409,7 @@ export default function App() {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Clean 3-Zone Top Bar */}
-        <header className="no-print sticky top-0 z-30 bg-white/95 border-b border-slate-200 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-6">
+        <header className="no-print sticky top-0 z-30 bg-white/95 border-b border-slate-200 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-8">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -394,6 +448,13 @@ export default function App() {
             </button>
             <button
               type="button"
+              onClick={() => navigateSection('reports')}
+              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
+            >
+              Lab Report
+            </button>
+            <button
+              type="button"
               onClick={() => navigateSection('resources')}
               className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0"
             >
@@ -404,10 +465,11 @@ export default function App() {
           <div className="shrink-0">
             <button
               type="button"
-              onClick={() => navigateSection('reports')}
-              className="px-3.5 py-2 text-xs font-semibold bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
+              onClick={() => setProfileModalOpen(true)}
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold bg-[#0f294a] text-white rounded-lg hover:bg-[#163a66] transition-colors whitespace-nowrap shrink-0 max-w-[180px]"
             >
-              Lab Report
+              <User className="w-3.5 h-3.5 text-teal-300 shrink-0" />
+              <span className="truncate">{session.fullName}</span>
             </button>
           </div>
         </header>
@@ -484,6 +546,15 @@ export default function App() {
           {navSection === 'about' && <AboutView />}
         </main>
       </div>
+
+      {/* User Profile & Logout Dialog */}
+      {profileModalOpen && (
+        <UserProfile
+          session={session}
+          onClose={() => setProfileModalOpen(false)}
+          onLogout={handleLogout}
+        />
+      )}
     </div>
   );
 }

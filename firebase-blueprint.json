@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "UserProfileRecord": {
+      "title": "UserProfileRecord",
+      "description": "Registered Virtual Laboratory user record stored under an auto-generated document ID.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Auto-generated Firestore document ID matching the document path.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "User full name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Normalized lowercase user email address.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "occupation": {
+          "type": "string",
+          "description": "User academic or laboratory occupation.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp of registration."
+        }
+      },
+      "required": ["userId", "fullName", "email", "occupation", "createdAt"]
+    },
+    "UserEmailIndex": {
+      "title": "UserEmailIndex",
+      "description": "SHA-256 hashed email uniqueness & returning-user lookup index pointing to the user's auto-generated userId.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Referenced document ID in /users.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp matching the user record."
+        }
+      },
+      "required": ["userId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfileRecord" },
+      "description": "Registered laboratory users keyed by auto-generated Firestore document ID."
+    },
+    "/userEmails/{emailHash}": {
+      "schema": { "$ref": "#/entities/UserEmailIndex" },
+      "description": "Unique SHA-256 email digest lookup index preventing duplicate registrations and avoiding collection-wide email listing."
+    }
+  }
+}
